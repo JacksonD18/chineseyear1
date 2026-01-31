@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>识字闯关小游戏</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+body {
+  font-family: "微软雅黑";
+  background: linear-gradient(#fff7e6, #e0f4ff);
+  text-align: center;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 10px;
+}
+h1 {
+  font-size: 2em;
+  color: #ff6f61;
+  margin-bottom: 20px;
+}
+.menu button, .options button {
+  font-size: 28px;
+  padding: 18px 30px;
+  margin: 12px;
+  border-radius: 20px;
+  border: none;
+  background: #ffd166;
+  cursor: pointer;
+  transition: transform 0.2s;
+  width: 80%;
+  max-width: 350px;
+}
+.menu button:hover, .options button:hover { transform: scale(1.05); }
+.options button:active { transform: scale(0.95); }
+#word {
+  font-size: 120px;
+  margin: 20px auto;
+  cursor: pointer;
+  line-height: 1.2;
+}
+#result {
+  font-size: 32px;
+  margin-top: 15px;
+}
+#score {
+  font-size: 26px;
+  color: #118ab2;
+  margin-top: 10px;
+}
+.back {
+  margin-top: 25px;
+  background: #8ecae6;
+  font-size: 24px;
+  padding: 14px 28px;
+  width: 60%;
+  max-width: 300px;
+}
+</style>
+</head>
+
+<body>
+<h1>🌈 识字闯关小游戏 🌈</h1>
+
+<div class="menu" id="menu">
+  <p>请选择一课开始闯关：</p>
+  <button onclick="startGame(1)">第一课</button>
+  <button onclick="startGame(2)">第二课</button>
+  <button onclick="startGame(3)">第三课</button>
+  <button onclick="startGame(4)">第四课</button>
+  <button onclick="startGame(5)">第五课</button>
+  <button onclick="startGame(6)">第六课</button>
+  <button onclick="startGame(7)">第七课</button>
+  <button onclick="startGame(8)">第八课</button>
+  <button onclick="startGame(9)">第九课</button>
+  <button onclick="startGame(10)">第十课</button>
+  <button onclick="startGame(11)">第十一课</button>
+  <button onclick="startGame(12)">第十二课</button>
+</div>
+
+<div id="game" style="display:none;">
+  <div id="score">⭐ 星星：0</div>
+  <div id="word" onclick="speak()">字</div>
+  <div class="options" id="options"></div>
+  <div id="result"></div>
+  <button class="back" onclick="goBack()">⬅ 返回选课</button>
+</div>
+
+<script>
+const lessons = {
+  1: [
+    {w:"一", p:"yī"}, {w:"二", p:"èr"}, {w:"三", p:"sān"}, {w:"四", p:"sì"}, {w:"五", p:"wǔ"},
+    {w:"六", p:"liù"}, {w:"七", p:"qī"}, {w:"八", p:"bā"}, {w:"九", p:"jiǔ"}, {w:"十", p:"shí"}, {w:"百", p:"bǎi"}
+  ],
+  2: [
+    {w:"人", p:"rén"}, {w:"头", p:"tóu"}, {w:"目", p:"mù"}, {w:"口", p:"kǒu"},
+    {w:"耳", p:"ěr"}, {w:"手", p:"shǒu"}, {w:"足", p:"zú"}, {w:"大", p:"dà"}, {w:"小", p:"xiǎo"},
+    {w:"多", p:"duō"}, {w:"少", p:"shǎo"}
+  ],
+  3: [
+    {w:"日", p:"rì"}, {w:"月", p:"yuè"}, {w:"山", p:"shān"}, {w:"石", p:"shí"}, {w:"田", p:"tián"},
+    {w:"水", p:"shuǐ"}, {w:"火", p:"huǒ"}, {w:"土", p:"tǔ"}, {w:"木", p:"mù"}, {w:"禾", p:"hé"}
+  ],
+  4: [
+    {w:"上", p:"shàng"}, {w:"中", p:"zhōng"}, {w:"下", p:"xià"}, {w:"左", p:"zuǒ"}, {w:"右", p:"yòu"}, {w:"来", p:"lái"},
+    {w:"去", p:"qù"}, {w:"出", p:"chū"}, {w:"入", p:"rù"}, {w:"坐", p:"zuò"}, {w:"立", p:"lì"}, {w:"走", p:"zǒu"}
+  ],
+  5: [
+    {w:"风", p:"fēng"}, {w:"雨", p:"yǔ"}, {w:"雪", p:"xuě"}, {w:"云", p:"yún"}, {w:"电", p:"diàn"}, {w:"天", p:"tiān"},
+    {w:"地", p:"dì"}, {w:"春", p:"chūn"}, {w:"夏", p:"xià"}, {w:"秋", p:"qiū"}, {w:"冬", p:"dōng"}
+  ],
+  6: [
+    {w:"马", p:"mǎ"}, {w:"牛", p:"niú"}, {w:"羊", p:"yáng"}, {w:"鱼", p:"yú"}, {w:"虫", p:"chóng"},
+    {w:"鸟", p:"niǎo"}, {w:"草", p:"cǎo"}, {w:"黄", p:"huáng"}, {w:"白", p:"bái"}, {w:"黑", p:"hēi"},
+    {w:"绿", p:"lǜ"}, {w:"红", p:"hóng"}, {w:"蓝", p:"lán"}
+  ],
+  7: [
+    {w:"学", p:"xué"}, {w:"生", p:"shēng"}, {w:"我", p:"wǒ"}, {w:"是", p:"shì"},
+    {w:"爱", p:"ài"}, {w:"老", p:"lǎo"}, {w:"师", p:"shī"}, {w:"同", p:"tóng"}, {w:"文", p:"wén"}, {w:"校", p:"xiào"}
+  ],
+  8: [
+    {w:"开", p:"kāi"}, {w:"了", p:"le"}, {w:"真", p:"zhēn"}, {w:"高", p:"gāo"}, {w:"兴", p:"xìng"}, {w:"车", p:"chē"},
+    {w:"见", p:"jiàn"}, {w:"说", p:"shuō"}, {w:"早", p:"zǎo"}, {w:"你", p:"nǐ"}, {w:"们", p:"men"}, {w:"好", p:"hǎo"}
+  ],
+  9: [
+    {w:"的", p:"de"}, {w:"家", p:"jiā"}, {w:"这", p:"zhè"}, {w:"又", p:"yòu"}, {w:"爷", p:"yé"},
+    {w:"奶", p:"nǎi"}, {w:"爸", p:"bà"}, {w:"妈", p:"mā"}, {w:"和", p:"hé"}
+  ],
+  10: [
+    {w:"花", p:"huā"}, {w:"园", p:"yuán"}, {w:"门", p:"mén"}, {w:"前", p:"qián"}, {w:"个", p:"gè"}, {w:"他", p:"tā"},
+    {w:"后", p:"hòu"}, {w:"外", p:"wài"}, {w:"年", p:"nián"}, {w:"季", p:"jì"}, {w:"儿", p:"ér"}, {w:"看", p:"kàn"}
+  ],
+  11: [
+    {w:"认", p:"rèn"}, {w:"方", p:"fāng"}, {w:"向", p:"xiàng"}, {w:"面", p:"miàn"}, {w:"太", p:"tài"},
+    {w:"阳", p:"yáng"}, {w:"东", p:"dōng"}, {w:"西", p:"xī"}, {w:"南", p:"nán"}, {w:"北", p:"běi"}
+  ],
+  12: [
+    {w:"新", p:"xīn"}, {w:"到", p:"dào"}, {w:"热", p:"rè"}, {w:"闹", p:"nào"}, {w:"穿", p:"chuān"}, {w:"衣", p:"yī"},
+    {w:"戴", p:"dài"}, {w:"帽", p:"mào"}, {w:"祝", p:"zhù"}, {w:"身", p:"shēn"}, {w:"体", p:"tǐ"}, {w:"习", p:"xí"}
+  ]
+};
+
+let list = [], current = null, score = 0;
+
+function startGame(n) {
+  score = 0;
+  updateScore();
+  list = [...lessons[n]];
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  next();
+}
+
+function next() {
+  document.getElementById("result").innerText = "";
+  if(list.length === 0){
+    document.getElementById("result").innerText = "🏆 本课完成！";
+    return;
+  }
+
+  const idx = Math.floor(Math.random() * list.length);
+  current = list.splice(idx, 1)[0];
+  document.getElementById("word").innerText = current.w;
+  autoSpeak();
+
+  let opts = [current.p];
+  let allPinyins = [];
+  Object.values(lessons).forEach(l => l.forEach(item => allPinyins.push(item.p)));
+  while(opts.length < 4){
+    let randP = allPinyins[Math.floor(Math.random() * allPinyins.length)];
+    if(!opts.includes(randP)) opts.push(randP);
+  }
+  opts.sort(() => Math.random() - 0.5);
+
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  opts.forEach(p => {
+    const b = document.createElement("button");
+    b.innerText = p;
+    b.onclick = () => check(p);
+    box.appendChild(b);
+  });
+}
+
+function check(p){
+  if(p===current.p){
+    score++;
+    updateScore();
+    document.getElementById("result").innerText="🎉 太棒啦！";
+    setTimeout(next,800);
+  } else {
+    document.getElementById("result").innerText="😊 没关系，再试试";
+  }
+}
+
+function updateScore(){ document.getElementById("score").innerText="⭐ 星星："+score; }
+function speak(){ autoSpeak(); }
+function autoSpeak(){
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(current.w);
+  u.lang="zh-CN";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function goBack(){
+  document.getElementById("game").style.display="none";
+  document.getElementById("menu").style.display="block";
+}
+</script>
+</body>
+</html>
